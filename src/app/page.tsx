@@ -1,65 +1,101 @@
 import Image from "next/image";
+import Link from "next/link";
+import ShaderHero from "@/components/ShaderHero";
+import SiteNav from "@/components/site/SiteNav";
+import SiteFooter from "@/components/site/SiteFooter";
+import WinnerCard from "@/components/site/WinnerCard";
+import JurorCard from "@/components/site/JurorCard";
+import UpdateCard from "@/components/site/UpdateCard";
+import { getRecentUpdates, getWinners, getJurorBios } from "@/sanity/lib/queries";
+import { isSanityConfigured } from "@/sanity/lib/client";
 
-export default function Home() {
+export default async function HomePage() {
+  const [updates, winners, jurors] = await Promise.all([
+    getRecentUpdates(),
+    getWinners(),
+    getJurorBios(),
+  ]);
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
+    <main className="flex-1 flex flex-col">
+      <div className="relative w-full h-[480px] flex items-center justify-center overflow-hidden bg-neutral-950">
+        <ShaderHero />
+        <SiteNav />
+        <div className="relative z-10 text-center px-4">
+          <Image
+            src="/brand/laaiff-logo.png"
+            alt="LAAIFF"
+            width={3401}
+            height={927}
+            priority
+            className="h-16 sm:h-20 w-auto mx-auto"
+          />
+          <p className="mt-3 text-lg text-neutral-300">Los Angeles AI International Film Festival</p>
+          <p className="mt-1 text-neutral-400">
+            A global community for AI creators — monthly, AI-only, worldwide.
+          </p>
+          <div className="mt-8 flex justify-center">
+            <Link
+              href="/submit"
+              className="silver-button inline-flex items-center justify-center rounded-full px-10 py-4 text-sm sm:text-base font-medium text-neutral-800 transition-transform duration-300 hover:scale-105 active:scale-95"
             >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+              Submit Your Film
+            </Link>
+          </div>
+        </div>
+      </div>
+
+      {!isSanityConfigured && (
+        <div className="max-w-3xl mx-auto w-full px-6 mt-8">
+          <p className="text-sm text-amber-600 bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900 rounded-lg px-4 py-3">
+            This homepage isn&apos;t connected to the content dashboard yet — winners, jury bios,
+            and updates below are placeholders until a Sanity project is wired up.
           </p>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+      )}
+
+      <section className="max-w-5xl mx-auto w-full px-6 py-16">
+        <h2 className="text-sm uppercase tracking-widest text-neutral-500 mb-6">Latest Winners</h2>
+        {winners.length === 0 ? (
+          <p className="text-neutral-500 text-sm">
+            No winners announced yet — check back after the first festival wraps.
+          </p>
+        ) : (
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
+            {winners.map((w) => (
+              <WinnerCard key={w._id} winner={w} />
+            ))}
+          </div>
+        )}
+      </section>
+
+      <section className="max-w-5xl mx-auto w-full px-6 py-16 bg-neutral-50 dark:bg-neutral-950/50">
+        <h2 className="text-sm uppercase tracking-widest text-neutral-500 mb-6">Jury</h2>
+        {jurors.length === 0 ? (
+          <p className="text-neutral-500 text-sm">Jury lineup coming soon.</p>
+        ) : (
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-8">
+            {jurors.map((j) => (
+              <JurorCard key={j._id} juror={j} />
+            ))}
+          </div>
+        )}
+      </section>
+
+      <section className="max-w-3xl mx-auto w-full px-6 py-16">
+        <h2 className="text-sm uppercase tracking-widest text-neutral-500 mb-6">Updates</h2>
+        {updates.length === 0 ? (
+          <p className="text-neutral-500 text-sm">No updates posted yet.</p>
+        ) : (
+          <div className="flex flex-col gap-3">
+            {updates.map((u) => (
+              <UpdateCard key={u._id} update={u} />
+            ))}
+          </div>
+        )}
+      </section>
+
+      <SiteFooter />
+    </main>
   );
 }
